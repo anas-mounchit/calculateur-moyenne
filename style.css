@@ -1023,3 +1023,134 @@ a {
   background: var(--text);
   opacity: 0.35;
 }
+
+/* ---------- 12. Statuts et couleurs ---------- */
+.row {
+  --row-accent: transparent;
+}
+
+.row--valide {
+  --row-accent: var(--success-strong);
+  --row-bg: var(--success-soft);
+}
+
+.row--non-valide,
+.row--impossible {
+  --row-accent: var(--danger-strong);
+  --row-bg: var(--danger-soft);
+}
+
+.row--attente {
+  --row-accent: var(--warning-strong);
+  --row-bg: var(--warning-soft);
+}
+
+.table .row td {
+  border-bottom: 2px solid var(--surface);
+  background: var(--row-bg, transparent);
+}
+
+.table .row td:first-child {
+  box-shadow: inset 4px 0 0 var(--row-accent);
+}
+
+.row--valide .moyenne {
+  color: var(--success);
+}
+
+.row--non-valide .moyenne {
+  color: var(--danger);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pill__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pill--valide {
+  border-color: var(--success-border);
+  color: var(--success);
+}
+
+.pill--non-valide,
+.pill--impossible {
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+.pill--attente {
+  border-color: var(--warning-border);
+  color: var(--warning);
+}
+
+/* Moyenne générale colorée selon le seuil */
+.stat--primary[data-status="valide"] .stat__value {
+  color: var(--success);
+}
+
+.stat--primary[data-status="valide"] .meter__fill {
+  background: linear-gradient(90deg, #4ade80, var(--success-strong));
+}
+
+.stat--primary[data-status="non-valide"] .stat__value {
+  color: var(--danger);
+}
+
+.stat--primary[data-status="non-valide"] .meter__fill {
+  background: linear-gradient(90deg, #f87171, var(--danger-strong));
+}
+
+/* Légende */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-muted);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+#table-wrap[hidden] ~ .legend {
+  display: none;
+}
+
+.legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.dot--valide {
+  background: var(--success-strong);
+}
+
+.dot--attente {
+  background: var(--warning-strong);
+}
+
+.dot--non-valide {
+  background: var(--danger-strong);
+}
