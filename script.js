@@ -492,7 +492,65 @@ function render() {
   clearAllButton.hidden = !hasModules;
   moduleCount.textContent = results.length;
   renderStats(results);
+  saveState();
 }
+
+/* ---------- Sauvegarde dans le navigateur (localStorage) ---------- */
+const STORAGE_KEY = 'calculateur-moyenne-ofppt:v1';
+
+function saveState() {
+  try {
+    const data = { modules: state.modules, settings: state.settings };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch {
+    // Stockage indisponible (navigation privée, quota…) : l'outil reste utilisable
+  }
+}
+
+function isValidStoredModule(module) {
+  return Boolean(module)
+    && typeof module.id === 'string'
+    && typeof module.nom === 'string'
+    && Number.isFinite(module.coef) && module.coef > 0
+    && Array.isArray(module.cc) && module.cc.length > 0 && module.cc.every(isValidNote)
+    && (module.efm === null || isValidEfm(module.efm));
+}
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!saved) return;
+
+    const settings = { ...DEFAULT_SETTINGS, ...saved.settings };
+    if (!validateSettings(settings)) state.settings = settings;
+
+    if (Array.isArray(saved.modules)) {
+      state.modules = saved.modules.filter(isValidStoredModule);
+    }
+  } catch {
+    // Données illisibles : on repart de zéro
+  }
+}
+
+/* ---------- Exemple de démonstration ---------- */
+const DEMO_MODULES = [
+  { nom: 'M101 · Se situer au regard du métier', coef: 1, cc: [15, 16.5], efm: 30 },
+  { nom: "M102 · Bases de l'algorithmique", coef: 3, cc: [12, 9.5, 13], efm: 23 },
+  { nom: 'M103 · Programmer en orienté objet', coef: 3, cc: [7.5, 6], efm: 14 },
+  { nom: 'M104 · Sites web statiques', coef: 2, cc: [14, 15], efm: null },
+  { nom: 'M105 · Programmer en JavaScript', coef: 3, cc: [8, 9], efm: null },
+];
+
+function loadDemo() {
+  state.settings = { ...DEFAULT_SETTINGS };
+  syncSettingsInputs();
+  updateSplit();
+  updateEfmScale();
+  state.modules = DEMO_MODULES.map((module) => ({ ...module, cc: [...module.cc], id: createId() }));
+  render();
+}
+
+$('#load-demo').addEventListener('click', loadDemo);
 
 function deleteModule(id) {
   const module = state.modules.find((item) => item.id === id);
@@ -519,6 +577,15 @@ clearAllButton.addEventListener('click', () => {
 
 /* ---------- Démarrage ---------- */
 function init() {
+  loadState();
+
+  // index.html?demo affiche directement l'exemple (pratique pour une démo ou une capture)
+  const wantsDemo = new URLSearchParams(location.search).has('demo');
+  if (wantsDemo && state.modules.length === 0) {
+    loadDemo();
+    return;
+  }
+
   syncSettingsInputs();
   updateSplit();
   updateEfmScale();
