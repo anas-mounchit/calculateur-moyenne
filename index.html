@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Calcule ta moyenne à partir de tes notes et coefficients, et découvre la note à viser à l'EFM pour valider chaque module.">
+  <meta name="theme-color" content="#1e1b4b">
+  <title>Calculateur de moyenne OFPPT</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
+
+  <header class="hero">
+    <div class="container">
+      <nav class="topbar" aria-label="Navigation principale">
+        <a class="brand" href="./">
+          <span class="brand__logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          </span>
+          <span class="brand__name">Moyenne<span>OFPPT</span></span>
+        </a>
+        <a class="topbar__link" href="https://github.com/anas-mounchit/calculateur-moyenne" target="_blank" rel="noopener">
+          Code source
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+        </a>
+      </nav>
+
+      <div class="hero__content">
+        <span class="eyebrow">Outil gratuit pour les stagiaires</span>
+        <h1 class="hero__title">Calcule ta moyenne, <span class="highlight">vise juste</span> à l'EFM.</h1>
+        <p class="hero__text">
+          Ajoute tes modules, tes notes de contrôle continu et d'EFM : ta moyenne se met à jour en direct
+          et l'outil t'indique la note minimale à viser pour valider chaque module.
+        </p>
+        <ul class="hero__features">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            Calcul instantané
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            Pondération personnalisable
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            100 % JavaScript, sans inscription
+          </li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="container main">
+    <div class="layout">
+      <aside class="sidebar" aria-label="Saisie et réglages">
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p>Conçu et développé par <a href="https://github.com/anas-mounchit" target="_blank" rel="noopener">Anas Mounchit</a></p>
+      <p>Outil indépendant, non affilié à l'OFPPT.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
