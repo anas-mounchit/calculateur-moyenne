@@ -104,6 +104,65 @@
             </div>
           </form>
         </section>
+
+        <!-- Réglages de la pondération -->
+        <section class="card" aria-labelledby="settings-title">
+          <header class="card__header">
+            <span class="card__icon card__icon--soft" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+            </span>
+            <div>
+              <h2 class="card__title" id="settings-title">Pondération</h2>
+              <p class="card__subtitle">Adapte le calcul à ta filière.</p>
+            </div>
+          </header>
+
+          <form class="form" id="settings-form" novalidate>
+            <div class="field-row">
+              <div class="field">
+                <label for="poids-cc">Poids du CC</label>
+                <input class="input" id="poids-cc" name="poidsCC" type="number" inputmode="decimal" min="0" step="1">
+              </div>
+              <div class="field">
+                <label for="poids-efm">Poids de l'EFM</label>
+                <input class="input" id="poids-efm" name="poidsEFM" type="number" inputmode="decimal" min="0" step="1">
+              </div>
+            </div>
+
+            <div class="split" aria-hidden="true">
+              <div class="split__bar">
+                <span class="split__cc" id="split-cc"></span>
+                <span class="split__efm" id="split-efm"></span>
+              </div>
+              <div class="split__legend">
+                <span class="split__key split__key--cc" id="split-label-cc">CC 40 %</span>
+                <span class="split__key split__key--efm" id="split-label-efm">EFM 60 %</span>
+              </div>
+            </div>
+
+            <div class="presets" role="group" aria-label="Pondérations courantes">
+              <span class="presets__label">Raccourcis</span>
+              <button class="chip" type="button" data-preset-cc="40" data-preset-efm="60">40 / 60</button>
+              <button class="chip" type="button" data-preset-cc="1" data-preset-efm="2">1/3 · 2/3</button>
+              <button class="chip" type="button" data-preset-cc="50" data-preset-efm="50">50 / 50</button>
+            </div>
+
+            <div class="field">
+              <label for="seuil">Moyenne de validation</label>
+              <div class="input-group">
+                <input class="input" id="seuil" name="seuil" type="number" inputmode="decimal" min="0" max="20" step="0.5">
+                <span class="input-group__suffix" aria-hidden="true">/20</span>
+              </div>
+            </div>
+
+            <p class="alert alert--error" id="settings-error" role="alert" hidden></p>
+
+            <p class="formula">
+              Moyenne du module =
+              <code>(CC × poids CC + EFM × poids EFM) ÷ (poids CC + poids EFM)</code>
+            </p>
+          </form>
+        </section>
       </aside>
     </div>
   </main>

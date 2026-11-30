@@ -595,3 +595,133 @@ a {
   margin-top: 4px;
   padding-left: 18px;
 }
+
+/* ---------- 9. Pondération ---------- */
+.split {
+  display: grid;
+  gap: 8px;
+}
+
+.split__bar {
+  display: flex;
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+}
+
+.split__cc,
+.split__efm {
+  height: 100%;
+  transition: width 300ms ease;
+}
+
+.split__cc {
+  background: #a5b4fc;
+}
+
+.split__efm {
+  background: linear-gradient(90deg, var(--primary), var(--violet));
+}
+
+.split__legend {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.split__key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.split__key::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.split__key--cc::before {
+  background: #a5b4fc;
+}
+
+.split__key--efm::before {
+  background: var(--primary);
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.presets__label {
+  margin-right: 2px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-subtle);
+}
+
+.chip {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.chip:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.chip.is-active {
+  border-color: #c7cdfd;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.input-group {
+  position: relative;
+}
+
+.input-group .input {
+  padding-right: 52px;
+}
+
+.input-group__suffix {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-subtle);
+  pointer-events: none;
+}
+
+.formula {
+  padding: 12px 14px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.formula code {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--text);
+}
