@@ -103,6 +103,7 @@ function handleSettingsInput() {
 
   state.settings = settings;
   updateSplit();
+  render();
 }
 
 settingsForm.addEventListener('input', handleSettingsInput);
@@ -203,6 +204,7 @@ moduleForm.addEventListener('submit', (event) => {
   state.modules.push({ id: createId(), ...data });
   resetForm();
   fields.nom.focus();
+  render();
 });
 
 // Retire l'état d'erreur d'un champ dès que l'utilisateur le corrige
@@ -210,10 +212,124 @@ moduleForm.addEventListener('input', (event) => {
   event.target.removeAttribute('aria-invalid');
 });
 
+/* ---------- Calculs ---------- */
+const average = (notes) => notes.reduce((sum, note) => sum + note, 0) / notes.length;
+
+function computeModule(module) {
+  return { moyenneCC: average(module.cc), moyenne: null, needed: null, status: 'neutre' };
+}
+
+/* ---------- Affichage du tableau ---------- */
+const tableBody = $('#modules-body');
+const tableWrap = $('#table-wrap');
+const emptyState = $('#empty-state');
+const moduleCount = $('#module-count');
+const clearAllButton = $('#clear-all');
+
+const ICONS = {
+  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  delete: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></svg>',
+};
+
+// Crée un élément avec une classe et un texte (textContent : protège contre l'injection HTML)
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+// data-label sert à afficher le nom de la colonne sur mobile
+function createCell(label, content, className = '') {
+  const cell = el('td', className);
+  cell.dataset.label = label;
+  const value = el('span', 'cell-value');
+  value.append(...[].concat(content));
+  cell.append(value);
+  return cell;
+}
+
+function createActionButton(action, label, module) {
+  const button = el('button', `icon-btn icon-btn--${action}`);
+  button.type = 'button';
+  button.dataset.action = action;
+  button.dataset.id = module.id;
+  button.title = `${label} « ${module.nom} »`;
+  button.setAttribute('aria-label', button.title);
+  button.innerHTML = ICONS[action];
+  button.append(el('span', 'btn-label', label));
+  return button;
+}
+
+function createStatus() {
+  return el('span', 'muted', '—');
+}
+
+function createRow({ module, result }) {
+  const row = el('tr', `row row--${result.status}`);
+
+  const ccContent = [formatNumber(result.moyenneCC)];
+  if (module.cc.length > 1) {
+    ccContent.push(el('small', 'cell-detail', module.cc.map(formatShort).join(' · ')));
+  }
+
+  const efmContent = module.efm === null ? el('span', 'muted', 'Non passé') : formatNumber(module.efm);
+  const moyenneContent = result.moyenne === null
+    ? el('span', 'muted', '—')
+    : el('strong', 'moyenne', formatNumber(result.moyenne));
+
+  const actions = el('div', 'row-actions');
+  actions.append(createActionButton('delete', 'Supprimer', module));
+
+  row.append(
+    createCell('Module', el('span', 'module-name', module.nom), 'cell-name'),
+    createCell('Coef.', formatShort(module.coef), 'cell-num'),
+    createCell('CC', ccContent, 'cell-num'),
+    createCell('EFM', efmContent, 'cell-num'),
+    createCell('Moyenne', moyenneContent, 'cell-num'),
+    createCell('Statut', createStatus(result), 'cell-status'),
+    createCell('Actions', actions, 'cell-actions'),
+  );
+  return row;
+}
+
+// Recalcule et réaffiche tout à partir de l'état
+function render() {
+  const results = state.modules.map((module) => ({ module, result: computeModule(module) }));
+  tableBody.replaceChildren(...results.map(createRow));
+
+  const hasModules = results.length > 0;
+  tableWrap.hidden = !hasModules;
+  emptyState.hidden = hasModules;
+  clearAllButton.hidden = !hasModules;
+  moduleCount.textContent = results.length;
+}
+
+function deleteModule(id) {
+  const module = state.modules.find((item) => item.id === id);
+  if (!module || !confirm(`Supprimer le module « ${module.nom} » ?`)) return;
+  state.modules = state.modules.filter((item) => item.id !== id);
+  render();
+}
+
+// Délégation d'événements : un seul écouteur pour tous les boutons du tableau
+tableBody.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-action]');
+  if (!button) return;
+  if (button.dataset.action === 'delete') deleteModule(button.dataset.id);
+});
+
+clearAllButton.addEventListener('click', () => {
+  if (!confirm('Supprimer tous tes modules ?')) return;
+  state.modules = [];
+  render();
+});
+
 /* ---------- Démarrage ---------- */
 function init() {
   syncSettingsInputs();
   updateSplit();
+  render();
 }
 
 init();

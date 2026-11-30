@@ -832,3 +832,72 @@ a {
 .empty .btn {
   margin-top: 8px;
 }
+
+.table tbody tr {
+  transition: background var(--transition);
+}
+
+.cell-num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.module-name {
+  font-weight: 600;
+}
+
+.cell-detail {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-subtle);
+}
+
+.muted {
+  color: var(--text-subtle);
+}
+
+.moyenne {
+  font-weight: 800;
+}
+
+/* Boutons d'action d'une ligne */
+.row-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-muted);
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.icon-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.icon-btn .btn-label {
+  display: none;
+}
+
+.icon-btn:hover {
+  border-color: #c7cdfd;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.icon-btn--delete:hover {
+  border-color: var(--danger-border);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
