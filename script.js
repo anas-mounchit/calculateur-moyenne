@@ -427,16 +427,23 @@ function createActionButton(action, label, module) {
 }
 
 // Pastille de statut : validé, non validé, ou note à viser si l'EFM n'est pas passé
-function createStatus({ status, needed }) {
+function getStatusLabel({ status, needed }) {
   const bareme = formatShort(state.settings.baremeEFM);
-  const labels = {
-    valide: 'Validé',
-    'non-valide': 'Non validé',
-    attente: needed <= 0 ? 'Assuré, même avec 0' : `Vise ${formatNumber(needed)}/${bareme} à l'EFM`,
-    impossible: `Impossible : ${formatNumber(needed)}/${bareme} requis`,
-  };
-  const pill = el('span', `pill pill--${status}`);
-  pill.append(el('span', 'pill__dot'), labels[status]);
+  switch (status) {
+    case 'valide':
+      return 'Validé';
+    case 'non-valide':
+      return 'Non validé';
+    case 'attente':
+      return needed <= 0 ? 'Assuré, même avec 0' : `Vise ${formatNumber(needed)}/${bareme} à l'EFM`;
+    default:
+      return `Impossible : ${formatNumber(needed)}/${bareme} requis`;
+  }
+}
+
+function createStatus(result) {
+  const pill = el('span', `pill pill--${result.status}`);
+  pill.append(el('span', 'pill__dot'), getStatusLabel(result));
   return pill;
 }
 
