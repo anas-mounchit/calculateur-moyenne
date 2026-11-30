@@ -164,6 +164,51 @@
           </form>
         </section>
       </aside>
+
+      <!-- Liste des modules -->
+      <section class="card table-card" aria-labelledby="table-title">
+        <header class="card__header card__header--split">
+          <div class="card__header-main">
+            <span class="card__icon card__icon--soft" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+            </span>
+            <div>
+              <h2 class="card__title" id="table-title">Mes modules <span class="badge" id="module-count">0</span></h2>
+              <p class="card__subtitle">Tout est recalculé à chaque modification.</p>
+            </div>
+          </div>
+          <button class="btn btn--ghost btn--sm btn--danger-text" id="clear-all" type="button" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></svg>
+            Tout effacer
+          </button>
+        </header>
+
+        <div class="table-wrap" id="table-wrap">
+          <table class="table">
+            <caption class="sr-only">Tes modules avec leurs notes, leur moyenne et leur statut</caption>
+            <thead>
+              <tr>
+                <th scope="col">Module</th>
+                <th scope="col" class="num">Coef.</th>
+                <th scope="col" class="num">CC</th>
+                <th scope="col" class="num">EFM</th>
+                <th scope="col" class="num">Moyenne</th>
+                <th scope="col">Statut</th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="modules-body"></tbody>
+          </table>
+        </div>
+
+        <div class="empty" id="empty-state">
+          <div class="empty__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          </div>
+          <h3 class="empty__title">Aucun module pour l'instant</h3>
+          <p class="empty__text">Ajoute ton premier module avec le formulaire : ta moyenne et la note à viser à l'EFM s'afficheront ici.</p>
+        </div>
+      </section>
     </div>
   </main>
 
