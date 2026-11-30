@@ -56,6 +56,57 @@
   </header>
 
   <main id="main" class="container main">
+    <!-- Résumé des résultats -->
+    <section class="stats" aria-label="Résumé de tes résultats">
+      <article class="stat stat--primary" id="stat-average-card">
+        <div class="stat__head">
+          <span class="stat__label">Moyenne générale</span>
+          <span class="stat__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+          </span>
+        </div>
+        <p class="stat__value" aria-live="polite"><span id="stat-average">—</span><span class="stat__unit">/20</span></p>
+        <div class="meter" aria-hidden="true">
+          <span class="meter__fill" id="stat-average-bar"></span>
+          <span class="meter__mark" id="stat-average-mark"></span>
+        </div>
+        <p class="stat__caption" id="stat-average-caption">Ajoute un module pour commencer</p>
+      </article>
+
+      <article class="stat">
+        <div class="stat__head">
+          <span class="stat__label">Modules validés</span>
+          <span class="stat__icon stat__icon--success" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </span>
+        </div>
+        <p class="stat__value" id="stat-validated">0/0</p>
+        <p class="stat__caption" id="stat-validated-caption">Moyenne ≥ 10/20</p>
+      </article>
+
+      <article class="stat">
+        <div class="stat__head">
+          <span class="stat__label">EFM à passer</span>
+          <span class="stat__icon stat__icon--warning" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          </span>
+        </div>
+        <p class="stat__value" id="stat-pending">0</p>
+        <p class="stat__caption">Modules sans note d'EFM</p>
+      </article>
+
+      <article class="stat">
+        <div class="stat__head">
+          <span class="stat__label">Coefficients</span>
+          <span class="stat__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7l10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+          </span>
+        </div>
+        <p class="stat__value" id="stat-coef">0</p>
+        <p class="stat__caption">Total de tes modules</p>
+      </article>
+    </section>
+
     <div class="layout">
       <aside class="sidebar" aria-label="Saisie et réglages">
         <!-- Formulaire d'ajout d'un module -->

@@ -233,8 +233,96 @@ moduleForm.addEventListener('input', (event) => {
 /* ---------- Calculs ---------- */
 const average = (notes) => notes.reduce((sum, note) => sum + note, 0) / notes.length;
 
-function computeModule(module) {
-  return { moyenneCC: average(module.cc), moyenne: null, needed: null, status: 'neutre' };
+// Arrondi au centième supérieur (on ne veut jamais sous-estimer la note à viser)
+const roundUp = (value) => Math.ceil(value * 100 - 1e-9) / 100;
+
+/*
+  Moyenne du module (sur 20) :
+  (moyenne CC × poids CC + EFM ramené sur 20 × poids EFM) ÷ (poids CC + poids EFM)
+*/
+function computeModule(module, settings = state.settings) {
+  const { poidsCC, poidsEFM, seuil, baremeEFM } = settings;
+  const totalPoids = poidsCC + poidsEFM;
+  const moyenneCC = average(module.cc);
+
+  // EFM pas encore passé : on calcule la note minimale à obtenir (sur le barème de l'EFM)
+  if (module.efm === null && poidsEFM > 0) {
+    const neededSur20 = (seuil * totalPoids - moyenneCC * poidsCC) / poidsEFM;
+    const needed = roundUp((neededSur20 * baremeEFM) / NOTE_MAX);
+    return {
+      moyenneCC,
+      moyenne: null,
+      needed,
+      status: needed > baremeEFM ? 'impossible' : 'attente',
+    };
+  }
+
+  const efmSur20 = ((module.efm ?? 0) * NOTE_MAX) / baremeEFM;
+  const moyenne = (moyenneCC * poidsCC + efmSur20 * poidsEFM) / totalPoids;
+  return {
+    moyenneCC,
+    moyenne,
+    needed: null,
+    status: moyenne + 1e-9 >= seuil ? 'valide' : 'non-valide',
+  };
+}
+
+// Moyenne générale pondérée par les coefficients (modules dont l'EFM est connu)
+function computeGeneral(results) {
+  const evalues = results.filter(({ result }) => result.moyenne !== null);
+  const coefEvalues = evalues.reduce((sum, { module }) => sum + module.coef, 0);
+  const sommePonderee = evalues.reduce((sum, { module, result }) => sum + result.moyenne * module.coef, 0);
+
+  return {
+    moyenne: coefEvalues > 0 ? sommePonderee / coefEvalues : null,
+    evalues: evalues.length,
+    valides: results.filter(({ result }) => result.status === 'valide').length,
+    enAttente: results.length - evalues.length,
+    totalCoef: results.reduce((sum, { module }) => sum + module.coef, 0),
+  };
+}
+
+/* ---------- Statistiques ---------- */
+const stats = {
+  averageCard: $('#stat-average-card'),
+  average: $('#stat-average'),
+  averageBar: $('#stat-average-bar'),
+  averageMark: $('#stat-average-mark'),
+  averageCaption: $('#stat-average-caption'),
+  validated: $('#stat-validated'),
+  validatedCaption: $('#stat-validated-caption'),
+  pending: $('#stat-pending'),
+  coef: $('#stat-coef'),
+};
+
+const plural = (count, word) => `${count} ${word}${count > 1 ? 's' : ''}`;
+
+function renderStats(results) {
+  const general = computeGeneral(results);
+  const { seuil } = state.settings;
+
+  stats.averageMark.style.left = `${(seuil / NOTE_MAX) * 100}%`;
+
+  if (general.moyenne === null) {
+    stats.average.textContent = '—';
+    stats.averageBar.style.width = '0%';
+    stats.averageCard.dataset.status = '';
+    stats.averageCaption.textContent = results.length
+      ? "Ajoute une note d'EFM pour la calculer"
+      : 'Ajoute un module pour commencer';
+  } else {
+    const isOk = general.moyenne + 1e-9 >= seuil;
+    stats.average.textContent = formatNumber(general.moyenne);
+    stats.averageBar.style.width = `${(general.moyenne / NOTE_MAX) * 100}%`;
+    stats.averageCard.dataset.status = isOk ? 'valide' : 'non-valide';
+    stats.averageCaption.textContent =
+      `${isOk ? 'Au-dessus' : 'En dessous'} du seuil de ${formatShort(seuil)} · ${plural(general.evalues, 'module')}`;
+  }
+
+  stats.validated.textContent = `${general.valides}/${results.length}`;
+  stats.validatedCaption.textContent = `Moyenne ≥ ${formatShort(seuil)}/20`;
+  stats.pending.textContent = general.enAttente;
+  stats.coef.textContent = formatShort(general.totalCoef);
 }
 
 /* ---------- Affichage du tableau ---------- */
@@ -323,6 +411,7 @@ function render() {
   emptyState.hidden = hasModules;
   clearAllButton.hidden = !hasModules;
   moduleCount.textContent = results.length;
+  renderStats(results);
 }
 
 function deleteModule(id) {
