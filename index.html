@@ -58,6 +58,52 @@
   <main id="main" class="container main">
     <div class="layout">
       <aside class="sidebar" aria-label="Saisie et réglages">
+        <!-- Formulaire d'ajout d'un module -->
+        <section class="card form-card" id="form-card" aria-labelledby="form-title">
+          <header class="card__header">
+            <span class="card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            </span>
+            <div>
+              <h2 class="card__title" id="form-title">Ajouter un module</h2>
+              <p class="card__subtitle" id="form-subtitle">Renseigne tes notes sur 20.</p>
+            </div>
+          </header>
+
+          <form class="form" id="module-form" novalidate>
+            <div class="field">
+              <label for="nom">Nom du module</label>
+              <input class="input" id="nom" name="nom" type="text" placeholder="Ex. M105 · Programmer en JavaScript" autocomplete="off" maxlength="80" required>
+            </div>
+
+            <div class="field">
+              <label for="cc">Notes de contrôle continu</label>
+              <input class="input" id="cc" name="cc" type="text" inputmode="decimal" placeholder="Ex. 14 ; 12,5 ; 16" autocomplete="off" aria-describedby="cc-hint" required>
+              <p class="hint" id="cc-hint">Une ou plusieurs notes, séparées par « ; ». Leur moyenne est calculée pour toi.</p>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="coef">Coefficient</label>
+                <input class="input" id="coef" name="coef" type="number" inputmode="decimal" min="0.5" step="0.5" value="1" required>
+              </div>
+              <div class="field">
+                <label for="efm">Note d'EFM <span class="optional">(facultatif)</span></label>
+                <input class="input" id="efm" name="efm" type="number" inputmode="decimal" min="0" max="20" step="0.01" placeholder="Pas encore passé">
+              </div>
+            </div>
+
+            <div class="alert alert--error" id="form-error" role="alert" hidden></div>
+
+            <div class="form__actions">
+              <button class="btn btn--primary" id="submit-btn" type="submit">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                <span id="submit-label">Ajouter le module</span>
+              </button>
+              <button class="btn btn--ghost" id="cancel-edit" type="button" hidden>Annuler</button>
+            </div>
+          </form>
+        </section>
       </aside>
     </div>
   </main>

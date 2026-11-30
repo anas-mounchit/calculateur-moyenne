@@ -488,3 +488,110 @@ a {
 .footer a:hover {
   text-decoration: underline;
 }
+
+/* ---------- 8. Formulaires ---------- */
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.optional {
+  font-weight: 500;
+  color: var(--text-subtle);
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  font-size: 1rem;
+  transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+}
+
+.input::placeholder {
+  color: var(--text-subtle);
+}
+
+.input:hover {
+  border-color: var(--border-strong);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--primary);
+  background: var(--surface);
+  box-shadow: 0 0 0 4px var(--primary-ring);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--danger-strong);
+  background: var(--danger-soft);
+}
+
+.input[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 4px rgba(229, 72, 77, 0.18);
+}
+
+/* Masque les flèches des champs numériques */
+.input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.input[type="number"]::-webkit-inner-spin-button,
+.input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.hint {
+  font-size: 0.8rem;
+  color: var(--text-subtle);
+}
+
+.form__actions {
+  display: flex;
+  gap: 10px;
+}
+
+.form__actions .btn--primary {
+  flex: 1;
+}
+
+/* Messages d'erreur */
+.alert {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+}
+
+.alert--error {
+  border: 1px solid var(--danger-border);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.alert ul {
+  margin-top: 4px;
+  padding-left: 18px;
+}
