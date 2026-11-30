@@ -435,9 +435,9 @@ function getStatusLabel({ status, needed }) {
     case 'non-valide':
       return 'Non validé';
     case 'attente':
-      return needed <= 0 ? 'Assuré, même avec 0' : `Vise ${formatNumber(needed)}/${bareme} à l'EFM`;
+      return needed <= 0 ? 'Assuré, même avec 0' : `Vise ${formatShort(needed)}/${bareme} à l'EFM`;
     default:
-      return `Impossible : ${formatNumber(needed)}/${bareme} requis`;
+      return `Impossible : ${formatShort(needed)}/${bareme} requis`;
   }
 }
 

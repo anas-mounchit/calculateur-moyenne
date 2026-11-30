@@ -310,7 +310,7 @@ a {
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  grid-template-columns: minmax(300px, 340px) minmax(0, 1fr);
   gap: 24px;
   align-items: start;
 }
@@ -723,11 +723,13 @@ a {
   margin-top: 4px;
   font-family: var(--mono);
   font-size: 0.78rem;
+  overflow-wrap: anywhere;
   color: var(--text);
 }
 
 /* ---------- 10. Tableau des modules ---------- */
 .table-card {
+  container: modules / inline-size;
   padding: 0;
   overflow: hidden;
 }
@@ -760,7 +762,7 @@ a {
 }
 
 .table th {
-  padding: 12px 16px;
+  padding: 12px;
   border-block: 1px solid var(--border);
   background: var(--surface-muted);
   font-size: 0.72rem;
@@ -773,7 +775,7 @@ a {
 }
 
 .table td {
-  padding: 14px 16px;
+  padding: 14px 12px;
   border-bottom: 1px solid var(--border);
   vertical-align: middle;
 }
@@ -843,6 +845,8 @@ a {
 }
 
 .module-name {
+  display: inline-block;
+  min-width: 150px;
   font-weight: 600;
 }
 
@@ -1185,9 +1189,21 @@ a {
     grid-template-columns: 1fr;
   }
 
+  /* Ordre sur petit écran : formulaire, liste des modules, puis réglages */
   .sidebar {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
+    display: contents;
+  }
+
+  .form-card {
+    order: 1;
+  }
+
+  .table-card {
+    order: 2;
+  }
+
+  .settings-card {
+    order: 3;
   }
 }
 
@@ -1210,10 +1226,6 @@ a {
 
   .main {
     margin-top: -64px;
-  }
-
-  .sidebar {
-    grid-template-columns: 1fr;
   }
 
   .stats {
@@ -1246,7 +1258,31 @@ a {
     padding: 20px 20px 0;
   }
 
-  /* Le tableau se transforme en cartes empilées */
+  .legend {
+    padding: 14px 20px;
+  }
+
+  .footer__inner {
+    flex-direction: column;
+  }
+
+  /* Statistiques secondaires sur 3 colonnes compactes */
+  .stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .stat:not(.stat--primary) .stat__caption,
+  .stat:not(.stat--primary) .stat__icon {
+    display: none;
+  }
+
+  .stat__label {
+    font-size: 0.75rem;
+  }
+}
+
+/* Le tableau se transforme en cartes empilées quand sa carte est étroite */
+@container modules (max-width: 760px) {
   .table thead {
     position: absolute;
     width: 1px;
@@ -1266,7 +1302,7 @@ a {
   .table tbody {
     display: grid;
     gap: 12px;
-    padding: 0 16px 16px;
+    padding: 16px;
   }
 
   .table .row {
@@ -1343,14 +1379,6 @@ a {
 
   .icon-btn .btn-label {
     display: inline;
-  }
-
-  .legend {
-    padding: 14px 20px;
-  }
-
-  .footer__inner {
-    flex-direction: column;
   }
 }
 
