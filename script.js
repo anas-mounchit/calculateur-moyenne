@@ -116,6 +116,100 @@ presetButtons.forEach((button) => {
   });
 });
 
+/* ---------- Formulaire d'ajout ---------- */
+const moduleForm = $('#module-form');
+const fields = {
+  nom: $('#nom'),
+  coef: $('#coef'),
+  cc: $('#cc'),
+  efm: $('#efm'),
+};
+const formError = $('#form-error');
+
+const isValidNote = (note) => Number.isFinite(note) && note >= NOTE_MIN && note <= NOTE_MAX;
+
+// Récupère les valeurs saisies. Les notes de CC sont séparées par « ; », espace ou « / ».
+function readForm() {
+  return {
+    nom: fields.nom.value.trim(),
+    coef: readNumberInput(fields.coef),
+    cc: fields.cc.value.split(/[;\s/]+/).filter(Boolean).map(parseNumber),
+    efm: readNumberInput(fields.efm), // null si l'EFM n'est pas encore passé
+  };
+}
+
+// Retourne la liste des erreurs : [{ field, message }]
+function validateModule({ nom, coef, cc, efm }) {
+  const errors = [];
+  if (!nom) {
+    errors.push({ field: 'nom', message: 'Donne un nom au module.' });
+  }
+  if (!Number.isFinite(coef) || coef <= 0) {
+    errors.push({ field: 'coef', message: 'Le coefficient doit être un nombre supérieur à 0.' });
+  }
+  if (cc.length === 0) {
+    errors.push({ field: 'cc', message: 'Saisis au moins une note de contrôle continu.' });
+  } else if (!cc.every(isValidNote)) {
+    errors.push({ field: 'cc', message: 'Chaque note de contrôle continu doit être comprise entre 0 et 20.' });
+  }
+  if (efm !== null && !isValidNote(efm)) {
+    errors.push({ field: 'efm', message: "La note d'EFM doit être comprise entre 0 et 20." });
+  }
+  return errors;
+}
+
+function clearErrors() {
+  formError.replaceChildren();
+  formError.hidden = true;
+  Object.values(fields).forEach((input) => input.removeAttribute('aria-invalid'));
+}
+
+function showErrors(errors) {
+  clearErrors();
+  const title = document.createElement('strong');
+  title.textContent = 'Vérifie ta saisie :';
+  const list = document.createElement('ul');
+
+  errors.forEach(({ field, message }) => {
+    const item = document.createElement('li');
+    item.textContent = message;
+    list.append(item);
+    fields[field].setAttribute('aria-invalid', 'true');
+  });
+
+  formError.append(title, list);
+  formError.hidden = false;
+  fields[errors[0].field].focus();
+}
+
+function resetForm() {
+  moduleForm.reset();
+  clearErrors();
+}
+
+const createId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+moduleForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+
+  const data = readForm();
+  const errors = validateModule(data);
+  if (errors.length > 0) {
+    showErrors(errors);
+    return;
+  }
+
+  // Chaque module est stocké comme un objet dans le tableau state.modules
+  state.modules.push({ id: createId(), ...data });
+  resetForm();
+  fields.nom.focus();
+});
+
+// Retire l'état d'erreur d'un champ dès que l'utilisateur le corrige
+moduleForm.addEventListener('input', (event) => {
+  event.target.removeAttribute('aria-invalid');
+});
+
 /* ---------- Démarrage ---------- */
 function init() {
   syncSettingsInputs();
