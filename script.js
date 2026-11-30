@@ -244,7 +244,7 @@ function setFormMode(mode) {
   const isEditing = mode === 'edit';
   formCard.classList.toggle('is-editing', isEditing);
   formTitle.textContent = isEditing ? 'Modifier le module' : 'Ajouter un module';
-  formSubtitle.textContent = isEditing ? 'Corrige les valeurs puis enregistre.' : 'Renseigne tes notes sur 20.';
+  formSubtitle.textContent = isEditing ? 'Corrige les valeurs puis enregistre.' : 'Renseigne tes notes de CC et d'EFM.';
   submitLabel.textContent = isEditing ? 'Enregistrer' : 'Ajouter le module';
   cancelButton.hidden = !isEditing;
 }
