@@ -218,11 +218,70 @@ moduleForm.addEventListener('submit', (event) => {
     return;
   }
 
-  // Chaque module est stocké comme un objet dans le tableau state.modules
-  state.modules.push({ id: createId(), ...data });
-  resetForm();
+  if (state.editingId) {
+    // Modification : on remplace l'objet du module édité
+    state.modules = state.modules.map((module) =>
+      module.id === state.editingId ? { ...module, ...data } : module,
+    );
+    stopEdit();
+  } else {
+    // Ajout : chaque module est stocké comme un objet dans le tableau state.modules
+    state.modules.push({ id: createId(), ...data });
+    resetForm();
+  }
   fields.nom.focus();
   render();
+});
+
+/* ---------- Modification d'un module ---------- */
+const formCard = $('#form-card');
+const formTitle = $('#form-title');
+const formSubtitle = $('#form-subtitle');
+const submitLabel = $('#submit-label');
+const cancelButton = $('#cancel-edit');
+
+function setFormMode(mode) {
+  const isEditing = mode === 'edit';
+  formCard.classList.toggle('is-editing', isEditing);
+  formTitle.textContent = isEditing ? 'Modifier le module' : 'Ajouter un module';
+  formSubtitle.textContent = isEditing ? 'Corrige les valeurs puis enregistre.' : 'Renseigne tes notes sur 20.';
+  submitLabel.textContent = isEditing ? 'Enregistrer' : 'Ajouter le module';
+  cancelButton.hidden = !isEditing;
+}
+
+function startEdit(id) {
+  const module = state.modules.find((item) => item.id === id);
+  if (!module) return;
+
+  state.editingId = id;
+  clearErrors();
+  fields.nom.value = module.nom;
+  fields.coef.value = module.coef;
+  fields.cc.value = module.cc.map(formatShort).join(' ; ');
+  fields.efm.value = module.efm ?? '';
+  setFormMode('edit');
+
+  formCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  fields.nom.focus({ preventScroll: true });
+  render();
+}
+
+function stopEdit() {
+  state.editingId = null;
+  resetForm();
+  setFormMode('add');
+}
+
+cancelButton.addEventListener('click', () => {
+  stopEdit();
+  render();
+});
+
+moduleForm.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && state.editingId) {
+    stopEdit();
+    render();
+  }
 });
 
 // Retire l'état d'erreur d'un champ dès que l'utilisateur le corrige
@@ -383,6 +442,7 @@ function createStatus({ status, needed }) {
 
 function createRow({ module, result }) {
   const row = el('tr', `row row--${result.status}`);
+  if (module.id === state.editingId) row.classList.add('is-editing');
 
   const ccContent = [formatNumber(result.moyenneCC)];
   if (module.cc.length > 1) {
@@ -397,7 +457,10 @@ function createRow({ module, result }) {
     : el('strong', 'moyenne', formatNumber(result.moyenne));
 
   const actions = el('div', 'row-actions');
-  actions.append(createActionButton('delete', 'Supprimer', module));
+  actions.append(
+    createActionButton('edit', 'Modifier', module),
+    createActionButton('delete', 'Supprimer', module),
+  );
 
   row.append(
     createCell('Module', el('span', 'module-name', module.nom), 'cell-name'),
@@ -428,6 +491,7 @@ function deleteModule(id) {
   const module = state.modules.find((item) => item.id === id);
   if (!module || !confirm(`Supprimer le module « ${module.nom} » ?`)) return;
   state.modules = state.modules.filter((item) => item.id !== id);
+  if (state.editingId === id) stopEdit();
   render();
 }
 
@@ -436,11 +500,13 @@ tableBody.addEventListener('click', (event) => {
   const button = event.target.closest('[data-action]');
   if (!button) return;
   if (button.dataset.action === 'delete') deleteModule(button.dataset.id);
+  if (button.dataset.action === 'edit') startEdit(button.dataset.id);
 });
 
 clearAllButton.addEventListener('click', () => {
   if (!confirm('Supprimer tous tes modules ?')) return;
   state.modules = [];
+  if (state.editingId) stopEdit();
   render();
 });
 
