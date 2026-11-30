@@ -88,8 +88,8 @@
                 <input class="input" id="coef" name="coef" type="number" inputmode="decimal" min="0.5" step="0.5" value="1" required>
               </div>
               <div class="field">
-                <label for="efm">Note d'EFM <span class="optional">(facultatif)</span></label>
-                <input class="input" id="efm" name="efm" type="number" inputmode="decimal" min="0" max="20" step="0.01" placeholder="Pas encore passé">
+                <label for="efm">Note d'EFM <span class="optional">/<span id="efm-scale">40</span> (facultatif)</span></label>
+                <input class="input" id="efm" name="efm" type="number" inputmode="decimal" min="0" max="40" step="0.01" placeholder="Pas encore passé">
               </div>
             </div>
 
@@ -147,19 +147,25 @@
               <button class="chip" type="button" data-preset-cc="50" data-preset-efm="50">50 / 50</button>
             </div>
 
-            <div class="field">
-              <label for="seuil">Moyenne de validation</label>
-              <div class="input-group">
-                <input class="input" id="seuil" name="seuil" type="number" inputmode="decimal" min="0" max="20" step="0.5">
-                <span class="input-group__suffix" aria-hidden="true">/20</span>
+            <div class="field-row">
+              <div class="field">
+                <label for="seuil">Validation à</label>
+                <div class="input-group">
+                  <input class="input" id="seuil" name="seuil" type="number" inputmode="decimal" min="0" max="20" step="0.5">
+                  <span class="input-group__suffix" aria-hidden="true">/20</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="bareme-efm">EFM noté sur</label>
+                <input class="input" id="bareme-efm" name="baremeEFM" type="number" inputmode="decimal" min="1" step="1">
               </div>
             </div>
 
             <p class="alert alert--error" id="settings-error" role="alert" hidden></p>
 
             <p class="formula">
-              Moyenne du module =
-              <code>(CC × poids CC + EFM × poids EFM) ÷ (poids CC + poids EFM)</code>
+              L'EFM est d'abord ramené sur 20, puis :
+              <code>Moyenne = (CC × poids CC + EFM/20 × poids EFM) ÷ (poids CC + poids EFM)</code>
             </p>
           </form>
         </section>

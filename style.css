@@ -901,3 +901,9 @@ a {
   background: var(--danger-soft);
   color: var(--danger);
 }
+
+.unit {
+  margin-left: 2px;
+  font-size: 0.75em;
+  color: var(--text-subtle);
+}

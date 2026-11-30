@@ -7,7 +7,8 @@
 /* ---------- Configuration ---------- */
 const NOTE_MIN = 0;
 const NOTE_MAX = 20;
-const DEFAULT_SETTINGS = { poidsCC: 40, poidsEFM: 60, seuil: 10 };
+// baremeEFM : l'EFM est noté sur 40 à l'OFPPT (modifiable dans les réglages)
+const DEFAULT_SETTINGS = { poidsCC: 40, poidsEFM: 60, seuil: 10, baremeEFM: 40 };
 
 /* ---------- État de l'application ---------- */
 const state = {
@@ -45,7 +46,9 @@ const settingsInputs = {
   poidsCC: $('#poids-cc'),
   poidsEFM: $('#poids-efm'),
   seuil: $('#seuil'),
+  baremeEFM: $('#bareme-efm'),
 };
+const efmScaleLabel = $('#efm-scale');
 const settingsError = $('#settings-error');
 const splitCC = $('#split-cc');
 const splitEFM = $('#split-efm');
@@ -54,14 +57,24 @@ const splitLabelEFM = $('#split-label-efm');
 const presetButtons = document.querySelectorAll('[data-preset-cc]');
 
 // Retourne un message d'erreur, ou une chaîne vide si les réglages sont valides.
-function validateSettings({ poidsCC, poidsEFM, seuil }) {
+function validateSettings({ poidsCC, poidsEFM, seuil, baremeEFM }) {
   const poidsValides = [poidsCC, poidsEFM].every((poids) => Number.isFinite(poids) && poids >= 0);
   if (!poidsValides) return 'Les poids doivent être des nombres positifs.';
   if (poidsCC + poidsEFM <= 0) return 'Au moins un des deux poids doit être supérieur à 0.';
   if (!Number.isFinite(seuil) || seuil < NOTE_MIN || seuil > NOTE_MAX) {
     return 'La moyenne de validation doit être comprise entre 0 et 20.';
   }
+  if (!Number.isFinite(baremeEFM) || baremeEFM <= 0) {
+    return "Le barème de l'EFM doit être un nombre supérieur à 0.";
+  }
   return '';
+}
+
+// Met à jour le libellé « /40 » et la limite du champ EFM
+function updateEfmScale() {
+  const { baremeEFM } = state.settings;
+  efmScaleLabel.textContent = formatShort(baremeEFM);
+  fields.efm.max = baremeEFM;
 }
 
 function updateSplit() {
@@ -88,6 +101,7 @@ function syncSettingsInputs() {
   settingsInputs.poidsCC.value = state.settings.poidsCC;
   settingsInputs.poidsEFM.value = state.settings.poidsEFM;
   settingsInputs.seuil.value = state.settings.seuil;
+  settingsInputs.baremeEFM.value = state.settings.baremeEFM;
 }
 
 function handleSettingsInput() {
@@ -95,6 +109,7 @@ function handleSettingsInput() {
     poidsCC: readNumberInput(settingsInputs.poidsCC),
     poidsEFM: readNumberInput(settingsInputs.poidsEFM),
     seuil: readNumberInput(settingsInputs.seuil),
+    baremeEFM: readNumberInput(settingsInputs.baremeEFM),
   };
   const error = validateSettings(settings);
   settingsError.textContent = error;
@@ -103,6 +118,7 @@ function handleSettingsInput() {
 
   state.settings = settings;
   updateSplit();
+  updateEfmScale();
   render();
 }
 
@@ -128,6 +144,7 @@ const fields = {
 const formError = $('#form-error');
 
 const isValidNote = (note) => Number.isFinite(note) && note >= NOTE_MIN && note <= NOTE_MAX;
+const isValidEfm = (note) => Number.isFinite(note) && note >= 0 && note <= state.settings.baremeEFM;
 
 // Récupère les valeurs saisies. Les notes de CC sont séparées par « ; », espace ou « / ».
 function readForm() {
@@ -153,8 +170,9 @@ function validateModule({ nom, coef, cc, efm }) {
   } else if (!cc.every(isValidNote)) {
     errors.push({ field: 'cc', message: 'Chaque note de contrôle continu doit être comprise entre 0 et 20.' });
   }
-  if (efm !== null && !isValidNote(efm)) {
-    errors.push({ field: 'efm', message: "La note d'EFM doit être comprise entre 0 et 20." });
+  if (efm !== null && !isValidEfm(efm)) {
+    const bareme = formatShort(state.settings.baremeEFM);
+    errors.push({ field: 'efm', message: `La note d'EFM doit être comprise entre 0 et ${bareme}.` });
   }
   return errors;
 }
@@ -273,7 +291,9 @@ function createRow({ module, result }) {
     ccContent.push(el('small', 'cell-detail', module.cc.map(formatShort).join(' · ')));
   }
 
-  const efmContent = module.efm === null ? el('span', 'muted', 'Non passé') : formatNumber(module.efm);
+  const efmContent = module.efm === null
+    ? el('span', 'muted', 'Non passé')
+    : [formatNumber(module.efm), el('span', 'unit', `/${formatShort(state.settings.baremeEFM)}`)];
   const moyenneContent = result.moyenne === null
     ? el('span', 'muted', '—')
     : el('strong', 'moyenne', formatNumber(result.moyenne));
@@ -329,6 +349,7 @@ clearAllButton.addEventListener('click', () => {
 function init() {
   syncSettingsInputs();
   updateSplit();
+  updateEfmScale();
   render();
 }
 
